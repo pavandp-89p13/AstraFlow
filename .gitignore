@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# AstraFlow / Gravitas runtime artifacts
+.astraflow/
+.gravitas/
+benchmarks/runs/*.local.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Secrets (defense in depth)
+.env
+.env.*
+*.pem
+*.key
+*.p12
