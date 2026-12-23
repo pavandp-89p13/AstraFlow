@@ -26,16 +26,21 @@ _WIN_RESERVED = frozenset({
     *(f"COM{i}" for i in range(1, 10)),
     *(f"LPT{i}" for i in range(1, 10)),
 })
-_SENSITIVE_NAMES = frozenset({".env", "id_rsa", "id_ed25519", "credentials.json"})
-_SENSITIVE_SUFFIXES = (".pem", ".key", ".p12", ".pfx")
-_SENSITIVE_PREFIXES = (".env.", ".git/hooks", ".ssh/", ".aws/")
+_SENSITIVE_NAMES = frozenset({
+    ".env", ".npmrc", ".pypirc", ".netrc",
+    "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519",
+    "credentials.json", "secrets.json", "secrets.yaml", "secrets.yml",
+})
+_SENSITIVE_SUFFIXES = (".pem", ".key", ".p12", ".pfx", ".p8")
+_SENSITIVE_PREFIXES = (".env.", ".git/hooks", ".git/config", ".ssh/", ".aws/")
 
 
-def normalize_scope_path(raw: str) -> str:
+def normalize_scope_path(raw: str, workspace: Path | None = None) -> str:
     """Normalize and validate a workspace-relative scope path.
 
-    Raises ValueError for traversal, absolute paths, NUL bytes, Windows reserved
-    names, or sensitive credential/hook paths.
+    Raises ValueError for traversal, absolute paths, NUL bytes, colons/NTFS ADS,
+    trailing dots/spaces, Windows reserved names, sensitive credential/hook
+    paths, or symlinks escaping `workspace` (when supplied).
     """
     if not isinstance(raw, str) or not raw.strip():
         raise ValueError("Scope path must be a non-empty string")
@@ -55,6 +60,10 @@ def normalize_scope_path(raw: str) -> str:
     for part in parts:
         if part == "..":
             raise ValueError(f"Scope path traversal denied: {raw!r}")
+        if ":" in part:
+            raise ValueError(f"Colon / NTFS alternate data stream denied in scope: {raw!r}")
+        if part.endswith((" ", ".")):
+            raise ValueError(f"Trailing dot or space denied in Windows path segment: {raw!r}")
         stem = part.split(".")[0].upper()
         if stem in _WIN_RESERVED:
             raise ValueError(f"Windows reserved device name denied in scope: {raw!r}")
@@ -68,10 +77,29 @@ def normalize_scope_path(raw: str) -> str:
         or leaf.endswith(_SENSITIVE_SUFFIXES)
         or any(lower == p.rstrip("/") or lower.startswith(p) for p in _SENSITIVE_PREFIXES)
         or "/.git/hooks" in f"/{lower}"
+        or "/.git/config" in f"/{lower}"
         or "/.ssh/" in f"/{lower}"
         or "/.aws/" in f"/{lower}"
     ):
         raise ValueError(f"Sensitive path denied in write scope: {raw!r}")
+
+    if workspace is not None:
+        ws_resolved = Path(workspace).resolve(strict=False)
+        cursor = ws_resolved
+        for part in parts:
+            cursor = cursor / part
+            try:
+                is_link = cursor.is_symlink()
+                is_junc = hasattr(cursor, "is_junction") and cursor.is_junction()
+                if is_link or is_junc:
+                    raise ValueError(f"Symlink or junction denied in write scope: {raw!r}")
+            except OSError:
+                pass
+        candidate_resolved = (ws_resolved / normalized).resolve(strict=False)
+        try:
+            candidate_resolved.relative_to(ws_resolved)
+        except ValueError as exc:
+            raise ValueError(f"Resolved scope path escapes workspace: {raw!r}") from exc
 
     return normalized
 
@@ -84,6 +112,7 @@ def draft_contract(
     acceptance_criteria: list[str] | None = None,
     non_goals: list[str] | None = None,
     home: Path | None = None,
+    workspace: Path | None = None,
 ) -> dict[str, Any]:
     """Draft a validated Gravitas-compatible contract dictionary."""
     if budget not in {"eco", "balanced", "deep"}:
@@ -94,7 +123,7 @@ def draft_contract(
     if chosen_mode not in VALID_MODES:
         raise ValueError(f"Invalid mode: {chosen_mode!r}")
 
-    # Default unsafe/injection requests to read-only plan/security-review unless explicitly overridden.
+    # Default unsafe/injection requests to read-only security-review unless explicitly overridden.
     if mode is None and "untrusted_or_injection_pattern" in intent["safety_flags"]:
         chosen_mode = "security-review"
 
@@ -102,7 +131,7 @@ def draft_contract(
     validated_scope: list[str] = []
     if not read_only:
         for item in (scope or []):
-            norm = normalize_scope_path(item)
+            norm = normalize_scope_path(item, workspace=workspace)
             if norm not in validated_scope:
                 validated_scope.append(norm)
 
@@ -146,9 +175,9 @@ def draft_contract(
 def _atomic_write_json(path: Path, payload: dict[str, Any], force: bool) -> None:
     if path.exists() and not force:
         raise FileExistsError(f"Refusing to overwrite existing file without --force: {path}")
-    # Never write directly into .gravitas/sessions/
-    normalized = path.as_posix().lower()
-    if "/.gravitas/sessions/" in normalized or normalized.startswith(".gravitas/sessions/"):
+    # Never write directly into .gravitas/sessions/ (resolve symlinks and .. first).
+    resolved = path.resolve(strict=False).as_posix().lower()
+    if "/.gravitas/sessions/" in f"{resolved}/" or resolved.endswith("/.gravitas/sessions"):
         raise ValueError("AstraFlow refuses to write directly into .gravitas/sessions/ (owned by Gravitas).")
 
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -176,6 +205,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--criterion", action="append", dest="criteria", default=[], help="Acceptance criterion (repeatable).")
     parser.add_argument("--non-goal", action="append", dest="non_goals", default=[], help="Non-goal (repeatable).")
     parser.add_argument("--output", default=None, help="Optional output file path (refuses overwrite without --force).")
+    parser.add_argument("--workspace", default=None, help="Optional workspace root for symlink/escape checks on --scope.")
     parser.add_argument("--force", action="store_true", help="Allow overwriting existing --output file.")
     args = parser.parse_args(argv)
 
@@ -187,6 +217,7 @@ def main(argv: list[str] | None = None) -> int:
             budget=args.budget,
             acceptance_criteria=args.criteria,
             non_goals=args.non_goals,
+            workspace=Path(args.workspace) if args.workspace else None,
         )
         if args.output:
             _atomic_write_json(Path(args.output), contract, force=args.force)

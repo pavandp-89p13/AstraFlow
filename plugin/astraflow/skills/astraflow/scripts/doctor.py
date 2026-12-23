@@ -53,6 +53,18 @@ def _check_skill_bundle(skill_root: Path) -> dict[str, Any]:
     if hooks_file.exists():
         issues.append("Unexpected hooks.json present in AstraFlow bundle (violates single-source-of-truth design)")
 
+    expected_scripts = (
+        "gravitas_bridge.py",
+        "intent.py",
+        "plan.py",
+        "contract_draft.py",
+        "budget.py",
+        "doctor.py",
+    )
+    missing_scripts = [name for name in expected_scripts if not (skill_root / "scripts" / name).is_file()]
+    if missing_scripts:
+        issues.append(f"Missing AstraFlow helper scripts: {', '.join(missing_scripts)}")
+
     return {
         "skill_root": str(skill_root),
         "plugin_root": str(plugin_root),
@@ -61,6 +73,7 @@ def _check_skill_bundle(skill_root: Path) -> dict[str, Any]:
         "kernel_rule_bytes": rule_bytes,
         "kernel_rule_within_limit": rule_bytes is not None and rule_bytes <= ANTIGRAVITY_RULE_BYTE_LIMIT,
         "competing_hooks_json_present": hooks_file.exists(),
+        "missing_scripts": missing_scripts,
         "issues": issues,
     }
 

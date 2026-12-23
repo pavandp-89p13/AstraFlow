@@ -13,9 +13,11 @@ import os
 import re
 import sys
 import tempfile
+import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 PROFILES: dict[str, dict[str, int]] = {
     "eco": {"max_tool_calls": 20, "max_verify_cycles": 3, "max_same_failure": 2, "max_same_strategy": 2},
@@ -23,6 +25,88 @@ PROFILES: dict[str, dict[str, int]] = {
     "deep": {"max_tool_calls": 100, "max_verify_cycles": 4, "max_same_failure": 2, "max_same_strategy": 2},
 }
 _SESSION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+MAX_DICT_ENTRIES = 200
+LOCK_TIMEOUT_S = 5.0
+LOCK_STALE_S = 30.0
+
+
+@contextmanager
+def _session_lock(state_dir: Path, session_id: str) -> Iterator[None]:
+    """Best-effort cross-process lock using atomic O_CREAT|O_EXCL lockfile."""
+    state_dir.mkdir(parents=True, exist_ok=True)
+    lock_path = state_dir / f".{session_id}.lock"
+    deadline = time.monotonic() + LOCK_TIMEOUT_S
+    fd: int | None = None
+    while True:
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, f"{os.getpid()}:{time.time()}".encode("ascii"))
+            break
+        except FileExistsError:
+            # Recover stale lock left by a crashed process.
+            try:
+                if time.time() - lock_path.stat().st_mtime > LOCK_STALE_S:
+                    lock_path.unlink(missing_ok=True)
+                    continue
+            except OSError:
+                pass
+            if time.monotonic() >= deadline:
+                raise TimeoutError(f"Timed out acquiring lock for session {session_id!r}")
+            time.sleep(0.02)
+    try:
+        yield
+    finally:
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        try:
+            lock_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def _is_non_neg_int(val: Any) -> bool:
+    return isinstance(val, int) and not isinstance(val, bool) and val >= 0
+
+
+def _validate_state(data: Any, path: Path) -> dict[str, Any]:
+    if not isinstance(data, dict):
+        raise ValueError(f"Budget state must be a JSON object: {path}")
+    required = ("session_id", "profile", "limits", "tool_calls", "verify_cycles", "failure_fingerprints", "strategy_counts")
+    for key in required:
+        if key not in data:
+            raise ValueError(f"Malformed budget state missing key {key!r}: {path}")
+    if not _is_non_neg_int(data["tool_calls"]):
+        raise ValueError(f"Malformed budget state 'tool_calls' must be non-negative int: {path}")
+    if not _is_non_neg_int(data["verify_cycles"]):
+        raise ValueError(f"Malformed budget state 'verify_cycles' must be non-negative int: {path}")
+    limits = data["limits"]
+    if not isinstance(limits, dict):
+        raise ValueError(f"Malformed budget state 'limits' must be an object: {path}")
+    for lk in ("max_tool_calls", "max_verify_cycles", "max_same_failure", "max_same_strategy"):
+        if lk not in limits or not _is_non_neg_int(limits[lk]) or limits[lk] == 0:
+            raise ValueError(f"Malformed budget state limit {lk!r} must be positive int: {path}")
+    max_tokens = limits.get("max_tokens")
+    if max_tokens is not None and (not _is_non_neg_int(max_tokens) or max_tokens == 0):
+        raise ValueError(f"Malformed budget state limit 'max_tokens' must be positive int or null: {path}")
+    obs_tokens = data.get("observed_tokens")
+    if obs_tokens is not None and not _is_non_neg_int(obs_tokens):
+        raise ValueError(f"Malformed budget state 'observed_tokens' must be non-negative int or null: {path}")
+    for dk in ("failure_fingerprints", "strategy_counts"):
+        mapping = data[dk]
+        if not isinstance(mapping, dict) or not all(isinstance(k, str) and _is_non_neg_int(v) for k, v in mapping.items()):
+            raise ValueError(f"Malformed budget state {dk!r} must be dict[str, non-negative int]: {path}")
+    return data
+
+
+def _cap_counts(mapping: dict[str, int]) -> dict[str, int]:
+    if len(mapping) <= MAX_DICT_ENTRIES:
+        return mapping
+    # Keep the highest-count entries so repeated failures/strategies are never evicted.
+    top = sorted(mapping.items(), key=lambda kv: kv[1], reverse=True)[:MAX_DICT_ENTRIES]
+    return dict(top)
 
 
 def validate_session_id(session_id: str) -> str:
@@ -62,13 +146,7 @@ def _load_state(path: Path) -> dict[str, Any]:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"Malformed budget state file {path}: {exc}") from exc
-    if not isinstance(data, dict):
-        raise ValueError(f"Budget state must be a JSON object: {path}")
-    required = ("session_id", "profile", "limits", "tool_calls", "verify_cycles", "failure_fingerprints", "strategy_counts")
-    for key in required:
-        if key not in data:
-            raise ValueError(f"Malformed budget state missing key {key!r}: {path}")
-    return data
+    return _validate_state(data, path)
 
 
 def _now_iso() -> str:
@@ -129,44 +207,49 @@ def record_event(
         raise ValueError("tokens_used must be >= 0")
 
     path = _session_path(state_dir, session_id)
-    state = _load_state(path)
+    with _session_lock(Path(state_dir), session_id):
+        state = _load_state(path)
 
-    state["tool_calls"] = int(state["tool_calls"]) + 1
-    if kind == "verify":
-        state["verify_cycles"] = int(state["verify_cycles"]) + 1
+        state["tool_calls"] = int(state["tool_calls"]) + 1
+        if kind == "verify":
+            state["verify_cycles"] = int(state["verify_cycles"]) + 1
 
-    if tokens_used is not None:
-        prev = state.get("observed_tokens")
-        state["observed_tokens"] = (int(prev) if prev is not None else 0) + tokens_used
+        if tokens_used is not None:
+            prev = state.get("observed_tokens")
+            state["observed_tokens"] = (int(prev) if prev is not None else 0) + tokens_used
 
-    fingerprint: str | None = None
-    if status == "fail":
-        raw_fp = f"{kind}|{name}|{detail.strip()}"
-        fingerprint = hashlib.sha256(raw_fp.encode("utf-8")).hexdigest()[:16]
-        fp_map = state["failure_fingerprints"]
-        fp_map[fingerprint] = int(fp_map.get(fingerprint, 0)) + 1
-        if fp_map[fingerprint] >= int(state["limits"]["max_same_failure"]):
-            state["exact_retry_blocked"] = True
-        if strategy:
-            s_map = state["strategy_counts"]
-            s_map[strategy] = int(s_map.get(strategy, 0)) + 1
+        fingerprint: str | None = None
+        if status == "fail":
+            # Normalize CRLF/CR to LF so Windows and Unix retries share the same fingerprint.
+            norm_detail = detail.replace("\r\n", "\n").replace("\r", "\n").strip()
+            raw_fp = f"{kind}|{name}|{norm_detail}"
+            fingerprint = hashlib.sha256(raw_fp.encode("utf-8")).hexdigest()[:16]
+            fp_map = state["failure_fingerprints"]
+            fp_map[fingerprint] = int(fp_map.get(fingerprint, 0)) + 1
+            if fp_map[fingerprint] >= int(state["limits"]["max_same_failure"]):
+                state["exact_retry_blocked"] = True
+            state["failure_fingerprints"] = _cap_counts(fp_map)
+            if strategy:
+                s_map = state["strategy_counts"]
+                s_map[strategy] = int(s_map.get(strategy, 0)) + 1
+                state["strategy_counts"] = _cap_counts(s_map)
 
-    state["updated_at"] = _now_iso()
-    state.setdefault("history", []).append({
-        "at": state["updated_at"],
-        "kind": kind,
-        "name": name,
-        "status": status,
-        "strategy": strategy,
-        "fingerprint": fingerprint,
-        "tokens_used": tokens_used,
-    })
-    # Cap stored history to keep state files bounded.
-    if len(state["history"]) > 200:
-        state["history"] = state["history"][-200:]
+        state["updated_at"] = _now_iso()
+        state.setdefault("history", []).append({
+            "at": state["updated_at"],
+            "kind": kind,
+            "name": name,
+            "status": status,
+            "strategy": strategy,
+            "fingerprint": fingerprint,
+            "tokens_used": tokens_used,
+        })
+        # Cap stored history to keep state files bounded.
+        if len(state["history"]) > 200:
+            state["history"] = state["history"][-200:]
 
-    _atomic_write_json(path, state)
-    return evaluate_budget(state)
+        _atomic_write_json(path, state)
+        return evaluate_budget(state)
 
 
 def evaluate_budget(state: dict[str, Any]) -> dict[str, Any]:

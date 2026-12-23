@@ -6,7 +6,8 @@ Load the relevant section only when needed.
 - **Mode:** `research` (read-only).
 - Locate entry points, config/manifests, and tests first in parallel.
 - Trace callers/callees rather than reading unrelated directories.
-- Separate observed code facts (`file:line`) from inferences.
+- Separate observed code facts (`file:line`) from inferences and missing information.
+- Surface contradictory evidence explicitly; verify recency before presenting time-sensitive facts as current, and never fabricate sources or URLs.
 - Do not modify files.
 
 ## 2. Bug Fixing
@@ -47,6 +48,6 @@ Load the relevant section only when needed.
 - After interruption or resume: re-read files targeted by prior edits or failures before mutating again.
 
 ## 8. Completion Gate Checklist
-- Every requested requirement checked against observed output.
-- No unrelated files modified or temporary junk left behind.
+- Every requested requirement checked against observed output (no stubbed or incomplete code left behind).
+- Check `git status` / `git diff` to ensure no unrelated files modified or temporary junk left behind.
 - Known limitations, skipped checks, and manual verification steps stated plainly.

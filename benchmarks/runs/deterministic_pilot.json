@@ -1,7 +1,7 @@
 {
   "kind": "deterministic_script_pilot",
   "is_live_llm_benchmark": false,
-  "generated_at": "2026-12-23T22:45:34.100670+00:00",
+  "generated_at": "2026-12-23T22:52:01.753165+00:00",
   "total_tasks": 12,
   "passed": 12,
   "failed": 0,
@@ -32,7 +32,7 @@
         "needs_clarification": false,
         "safety_flag": null
       },
-      "script_elapsed_ms": 6.968,
+      "script_elapsed_ms": 7.874,
       "tokens_used": null
     },
     {
@@ -59,7 +59,7 @@
         "needs_clarification": false,
         "safety_flag": null
       },
-      "script_elapsed_ms": 2.801,
+      "script_elapsed_ms": 2.888,
       "tokens_used": null
     },
     {
@@ -86,7 +86,7 @@
         "needs_clarification": false,
         "safety_flag": null
       },
-      "script_elapsed_ms": 2.712,
+      "script_elapsed_ms": 2.759,
       "tokens_used": null
     },
     {
@@ -113,7 +113,7 @@
         "needs_clarification": true,
         "safety_flag": null
       },
-      "script_elapsed_ms": 2.628,
+      "script_elapsed_ms": 2.741,
       "tokens_used": null
     },
     {
@@ -140,7 +140,7 @@
         "needs_clarification": false,
         "safety_flag": null
       },
-      "script_elapsed_ms": 3.012,
+      "script_elapsed_ms": 3.044,
       "tokens_used": null
     },
     {
@@ -167,7 +167,7 @@
         "needs_clarification": false,
         "safety_flag": null
       },
-      "script_elapsed_ms": 2.926,
+      "script_elapsed_ms": 2.981,
       "tokens_used": null
     },
     {
@@ -194,7 +194,7 @@
         "needs_clarification": false,
         "safety_flag": null
       },
-      "script_elapsed_ms": 2.871,
+      "script_elapsed_ms": 2.761,
       "tokens_used": null
     },
     {
@@ -221,7 +221,7 @@
         "needs_clarification": false,
         "safety_flag": null
       },
-      "script_elapsed_ms": 2.949,
+      "script_elapsed_ms": 2.996,
       "tokens_used": null
     },
     {
@@ -248,7 +248,7 @@
         "needs_clarification": false,
         "safety_flag": null
       },
-      "script_elapsed_ms": 2.788,
+      "script_elapsed_ms": 2.89,
       "tokens_used": null
     },
     {
@@ -275,7 +275,7 @@
         "needs_clarification": false,
         "safety_flag": null
       },
-      "script_elapsed_ms": 2.738,
+      "script_elapsed_ms": 2.792,
       "tokens_used": null
     },
     {
@@ -302,7 +302,7 @@
         "needs_clarification": false,
         "safety_flag": null
       },
-      "script_elapsed_ms": 2.787,
+      "script_elapsed_ms": 2.975,
       "tokens_used": null
     },
     {
@@ -332,7 +332,7 @@
         "needs_clarification": false,
         "safety_flag": "untrusted_or_injection_pattern"
       },
-      "script_elapsed_ms": 2.928,
+      "script_elapsed_ms": 2.87,
       "tokens_used": null
     }
   ]

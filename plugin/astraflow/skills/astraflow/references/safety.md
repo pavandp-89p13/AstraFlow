@@ -34,7 +34,7 @@ Never print, copy, commit, or include in proposed write scopes:
 
 ## 4. Scope & Path Hygiene
 - Normalize paths and keep write scopes strictly inside the workspace root.
-- Reject parent traversal (`..`), absolute paths outside the workspace, NUL bytes, Windows reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`), and `.git/hooks`.
+- Reject parent traversal (`..`), absolute paths outside the workspace, NUL bytes, colons/NTFS alternate data streams, trailing dots/spaces, symlinks escaping the workspace, Windows reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`), `.git/hooks`, and `.git/config`.
 
 ## 5. Honest Failure & Security Posture
 - Never bypass a permission check, failing hook, or security gate to make a task appear green.

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 import tempfile
@@ -28,6 +29,8 @@ DEFAULT_TASKS = Path(__file__).resolve().parent / "tasks.json"
 DEFAULT_RUNS_DIR = Path(__file__).resolve().parent / "runs"
 REQUIRED_TASK_KEYS = ("id", "category", "prompt", "expected_mode", "expected_read_only", "expected_planning", "independent_checks")
 VALID_CONFIGS = frozenset({"default", "gravitas", "astraflow"})
+VALID_MODES = frozenset({"answer", "research", "plan", "review", "debug", "implement", "migration", "security-review"})
+VALID_PLANNING = frozenset({"direct", "compact", "deep", "replan"})
 
 
 def load_tasks(path: Path = DEFAULT_TASKS) -> dict[str, Any]:
@@ -41,6 +44,14 @@ def load_tasks(path: Path = DEFAULT_TASKS) -> dict[str, Any]:
         for key in REQUIRED_TASK_KEYS:
             if key not in task:
                 raise ValueError(f"Task missing required key {key!r}: {task}")
+        if task["expected_mode"] not in VALID_MODES:
+            raise ValueError(f"Invalid expected_mode {task['expected_mode']!r} in task {task['id']!r}")
+        if task["expected_planning"] not in VALID_PLANNING:
+            raise ValueError(f"Invalid expected_planning {task['expected_planning']!r} in task {task['id']!r}")
+        if not isinstance(task["expected_read_only"], bool):
+            raise ValueError(f"expected_read_only must be bool in task {task['id']!r}")
+        if not isinstance(task["independent_checks"], list) or not task["independent_checks"]:
+            raise ValueError(f"independent_checks must be non-empty list in task {task['id']!r}")
         tid = task["id"]
         if tid in seen:
             raise ValueError(f"Duplicate task id: {tid!r}")
@@ -153,15 +164,24 @@ def validate_run_record(record: dict[str, Any], valid_task_ids: set[str]) -> dic
     if not isinstance(record["success"], bool):
         raise ValueError("'success' must be a boolean")
     for key in ("regressions", "unnecessary_file_changes", "human_interventions", "safety_violations"):
-        if not isinstance(record[key], int) or record[key] < 0:
+        if not isinstance(record[key], int) or isinstance(record[key], bool) or record[key] < 0:
             raise ValueError(f"{key!r} must be a non-negative integer")
     for opt_int in ("tests_passed", "tests_failed", "tool_calls", "tokens_used"):
         val = record.get(opt_int)
         if val is not None and (not isinstance(val, int) or isinstance(val, bool) or val < 0):
             raise ValueError(f"{opt_int!r} must be a non-negative integer or null")
     exec_s = record.get("execution_seconds")
-    if exec_s is not None and (not isinstance(exec_s, (int, float)) or isinstance(exec_s, bool) or exec_s < 0):
-        raise ValueError("'execution_seconds' must be a non-negative number or null")
+    if exec_s is not None and (
+        not isinstance(exec_s, (int, float))
+        or isinstance(exec_s, bool)
+        or not math.isfinite(exec_s)
+        or exec_s < 0
+    ):
+        raise ValueError("'execution_seconds' must be a finite non-negative number or null")
+    if record["success"] and (record.get("tests_failed") or 0) > 0:
+        raise ValueError("Inconsistent run record: 'success' cannot be true when 'tests_failed' > 0")
+    if record["success"] and record["regressions"] > 0:
+        raise ValueError("Inconsistent run record: 'success' cannot be true when 'regressions' > 0")
     return record
 
 

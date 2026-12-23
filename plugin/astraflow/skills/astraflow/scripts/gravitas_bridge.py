@@ -117,8 +117,16 @@ def _plugin_enabled_map(home: Path, warnings: list[str]) -> tuple[set[str], dict
         plugins = data.get("plugins", {})
         if isinstance(plugins, dict):
             for name, entry in plugins.items():
-                if isinstance(entry, dict) and isinstance(entry.get("enabled"), bool):
-                    config_overrides[name] = entry["enabled"]
+                if not isinstance(entry, dict):
+                    warnings.append(f"Expected object for plugin entry {name!r} in {config_path}")
+                    continue
+                if "enabled" in entry:
+                    if isinstance(entry["enabled"], bool):
+                        config_overrides[name] = entry["enabled"]
+                    else:
+                        warnings.append(
+                            f"Expected bool for plugins.{name}.enabled in {config_path}, got {type(entry['enabled']).__name__}"
+                        )
 
     return imported, config_overrides
 
@@ -294,6 +302,28 @@ def inspect_sessions(workspace: Path) -> dict[str, Any]:
 
         if s_warnings or ev_bad or fail_bad:
             degraded = True
+
+        # Detect orphan state or unverified completion claims (never silently pass).
+        if state is not None and contract is None:
+            s_warnings.append("Orphan state.json found without contract.json.")
+            degraded = True
+        if isinstance(state, dict):
+            completed_list = state.get("completed_criteria")
+            has_completed = isinstance(completed_list, list) and len(completed_list) > 0
+            phase_val = state.get("phase")
+            if (has_completed or phase_val in {"done", "complete", "completed"}) and len(evidence) == 0:
+                s_warnings.append("Unverified completion state: completed criteria or done phase present with zero evidence entries.")
+                degraded = True
+        if isinstance(contract, dict) and isinstance(contract.get("allowed_write_scope"), list):
+            for entry in contract["allowed_write_scope"]:
+                if isinstance(entry, str) and (
+                    ".." in entry.replace("\\", "/").split("/")
+                    or entry.startswith(("/", "\\"))
+                    or ":" in entry
+                    or Path(entry.replace("\\", "/")).name.lower().startswith(".env")
+                ):
+                    s_warnings.append(f"Potentially unsafe path in contract allowed_write_scope: {entry!r}")
+                    degraded = True
 
         sessions.append({
             "task_id": session_dir.name,
