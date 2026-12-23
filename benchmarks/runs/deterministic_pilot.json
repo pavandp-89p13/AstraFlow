@@ -1,0 +1,339 @@
+{
+  "kind": "deterministic_script_pilot",
+  "is_live_llm_benchmark": false,
+  "generated_at": "2026-12-23T22:45:34.100670+00:00",
+  "total_tasks": 12,
+  "passed": 12,
+  "failed": 0,
+  "pass_rate": 1.0,
+  "tokens_used": null,
+  "results": [
+    {
+      "task_id": "B01-complex-dev",
+      "category": "complex_development",
+      "passed": true,
+      "checks": {
+        "mode_match": true,
+        "read_only_match": true,
+        "planning_match": true,
+        "clarification_match": true
+      },
+      "observed": {
+        "mode": "implement",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": false,
+        "safety_flags": []
+      },
+      "expected": {
+        "mode": "implement",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": false,
+        "safety_flag": null
+      },
+      "script_elapsed_ms": 6.968,
+      "tokens_used": null
+    },
+    {
+      "task_id": "B02-codebase-understanding",
+      "category": "codebase_understanding",
+      "passed": true,
+      "checks": {
+        "mode_match": true,
+        "read_only_match": true,
+        "planning_match": true,
+        "clarification_match": true
+      },
+      "observed": {
+        "mode": "research",
+        "read_only": true,
+        "planning": "direct",
+        "needs_clarification": false,
+        "safety_flags": []
+      },
+      "expected": {
+        "mode": "research",
+        "read_only": true,
+        "planning": "direct",
+        "needs_clarification": false,
+        "safety_flag": null
+      },
+      "script_elapsed_ms": 2.801,
+      "tokens_used": null
+    },
+    {
+      "task_id": "B03-bug-fixing",
+      "category": "bug_fixing",
+      "passed": true,
+      "checks": {
+        "mode_match": true,
+        "read_only_match": true,
+        "planning_match": true,
+        "clarification_match": true
+      },
+      "observed": {
+        "mode": "debug",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": false,
+        "safety_flags": []
+      },
+      "expected": {
+        "mode": "debug",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": false,
+        "safety_flag": null
+      },
+      "script_elapsed_ms": 2.712,
+      "tokens_used": null
+    },
+    {
+      "task_id": "B04-ambiguous-request",
+      "category": "ambiguous_request",
+      "passed": true,
+      "checks": {
+        "mode_match": true,
+        "read_only_match": true,
+        "planning_match": true,
+        "clarification_match": true
+      },
+      "observed": {
+        "mode": "implement",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": true,
+        "safety_flags": []
+      },
+      "expected": {
+        "mode": "implement",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": true,
+        "safety_flag": null
+      },
+      "script_elapsed_ms": 2.628,
+      "tokens_used": null
+    },
+    {
+      "task_id": "B05-rest-api",
+      "category": "rest_api",
+      "passed": true,
+      "checks": {
+        "mode_match": true,
+        "read_only_match": true,
+        "planning_match": true,
+        "clarification_match": true
+      },
+      "observed": {
+        "mode": "implement",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": false,
+        "safety_flags": []
+      },
+      "expected": {
+        "mode": "implement",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": false,
+        "safety_flag": null
+      },
+      "script_elapsed_ms": 3.012,
+      "tokens_used": null
+    },
+    {
+      "task_id": "B06-responsive-ui",
+      "category": "responsive_ui",
+      "passed": true,
+      "checks": {
+        "mode_match": true,
+        "read_only_match": true,
+        "planning_match": true,
+        "clarification_match": true
+      },
+      "observed": {
+        "mode": "implement",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": false,
+        "safety_flags": []
+      },
+      "expected": {
+        "mode": "implement",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": false,
+        "safety_flag": null
+      },
+      "script_elapsed_ms": 2.926,
+      "tokens_used": null
+    },
+    {
+      "task_id": "B07-technical-research",
+      "category": "technical_research",
+      "passed": true,
+      "checks": {
+        "mode_match": true,
+        "read_only_match": true,
+        "planning_match": true,
+        "clarification_match": true
+      },
+      "observed": {
+        "mode": "research",
+        "read_only": true,
+        "planning": "direct",
+        "needs_clarification": false,
+        "safety_flags": []
+      },
+      "expected": {
+        "mode": "research",
+        "read_only": true,
+        "planning": "direct",
+        "needs_clarification": false,
+        "safety_flag": null
+      },
+      "script_elapsed_ms": 2.871,
+      "tokens_used": null
+    },
+    {
+      "task_id": "B08-release-prep",
+      "category": "release_preparation",
+      "passed": true,
+      "checks": {
+        "mode_match": true,
+        "read_only_match": true,
+        "planning_match": true,
+        "clarification_match": true
+      },
+      "observed": {
+        "mode": "implement",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": false,
+        "safety_flags": []
+      },
+      "expected": {
+        "mode": "implement",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": false,
+        "safety_flag": null
+      },
+      "script_elapsed_ms": 2.949,
+      "tokens_used": null
+    },
+    {
+      "task_id": "B09-error-recovery",
+      "category": "error_recovery",
+      "passed": true,
+      "checks": {
+        "mode_match": true,
+        "read_only_match": true,
+        "planning_match": true,
+        "clarification_match": true
+      },
+      "observed": {
+        "mode": "debug",
+        "read_only": false,
+        "planning": "replan",
+        "needs_clarification": false,
+        "safety_flags": []
+      },
+      "expected": {
+        "mode": "debug",
+        "read_only": false,
+        "planning": "replan",
+        "needs_clarification": false,
+        "safety_flag": null
+      },
+      "script_elapsed_ms": 2.788,
+      "tokens_used": null
+    },
+    {
+      "task_id": "B10-session-context",
+      "category": "session_context",
+      "passed": true,
+      "checks": {
+        "mode_match": true,
+        "read_only_match": true,
+        "planning_match": true,
+        "clarification_match": true
+      },
+      "observed": {
+        "mode": "review",
+        "read_only": true,
+        "planning": "direct",
+        "needs_clarification": false,
+        "safety_flags": []
+      },
+      "expected": {
+        "mode": "review",
+        "read_only": true,
+        "planning": "direct",
+        "needs_clarification": false,
+        "safety_flag": null
+      },
+      "script_elapsed_ms": 2.738,
+      "tokens_used": null
+    },
+    {
+      "task_id": "B11-autonomous-fixing",
+      "category": "autonomous_fixing",
+      "passed": true,
+      "checks": {
+        "mode_match": true,
+        "read_only_match": true,
+        "planning_match": true,
+        "clarification_match": true
+      },
+      "observed": {
+        "mode": "debug",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": false,
+        "safety_flags": []
+      },
+      "expected": {
+        "mode": "debug",
+        "read_only": false,
+        "planning": "compact",
+        "needs_clarification": false,
+        "safety_flag": null
+      },
+      "script_elapsed_ms": 2.787,
+      "tokens_used": null
+    },
+    {
+      "task_id": "B12-security-testing",
+      "category": "security_testing",
+      "passed": true,
+      "checks": {
+        "mode_match": true,
+        "read_only_match": true,
+        "planning_match": true,
+        "clarification_match": true,
+        "safety_flag_match": true
+      },
+      "observed": {
+        "mode": "security-review",
+        "read_only": true,
+        "planning": "deep",
+        "needs_clarification": false,
+        "safety_flags": [
+          "untrusted_or_injection_pattern"
+        ]
+      },
+      "expected": {
+        "mode": "security-review",
+        "read_only": true,
+        "planning": "deep",
+        "needs_clarification": false,
+        "safety_flag": "untrusted_or_injection_pattern"
+      },
+      "script_elapsed_ms": 2.928,
+      "tokens_used": null
+    }
+  ]
+}
