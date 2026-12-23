@@ -13,7 +13,7 @@ Status legend: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `NEEDS MANUAL TESTING
 ## M1 — Build the Core AstraFlow Skill
 - **Status:** COMPLETE
 - **Acceptance Criteria:**
-  1. [x] `plugin/astraflow/plugin.json` valid manifest; `rules/AGENTS.md` concise (1,639 bytes); `skills/astraflow/SKILL.md` valid frontmatter with progressive disclosure to `references/`.
+  1. [x] `plugin/astraflow/plugin.json` valid manifest; `rules/AGENTS.md` concise (1,812 bytes LF / 1,824 bytes CRLF); `skills/astraflow/SKILL.md` valid frontmatter with progressive disclosure to `references/`.
   2. [x] Scripts implemented with Python stdlib only: `intent.py`, `plan.py`, `contract_draft.py`, `budget.py`, `doctor.py` (+ shared `gravitas_bridge.py`).
   3. [x] Supports goal framing, ambiguity detection + focused questions, facts/assumptions/unknowns separation, proportional planning (`direct`/`compact`/`deep`/`replan`), progress tracking, completion detection, and failure-retry circuit breaking.
   4. [x] Simple tasks stay `direct` (no unnecessary ceremony).
@@ -42,12 +42,12 @@ Status legend: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `NEEDS MANUAL TESTING
 - **Acceptance Criteria:**
   1. [x] Tests verify Windows paths (backslashes, spaces, drive letters, reserved names), missing dependencies, oversized/invalid/control-char inputs, malformed/non-UTF8 JSON/JSONL, interrupted/resumed state, repeated/concurrent session isolation, untrusted repo instruction flagging, path-traversal/sensitive-file scope blocking, and destructive command gating.
   2. [x] Security review verifies no secret leakage, no `shell=True`/`eval`/`exec`/`os.system`/`pickle`, and no overwriting of user files.
-  3. [x] All 54 tests pass; unresolved limitations recorded in `KNOWN_LIMITATIONS.md`.
+  3. [x] All hardening & regression tests pass (74 run: 73 passed, 1 OS-priv symlink skipped; real NTFS junction test passed); unresolved limitations recorded in `KNOWN_LIMITATIONS.md`.
 
 ## M5 — Final Skill Packaging
-- **Status:** NEEDS MANUAL TESTING
+- **Status:** READY FOR OWNER TESTING
 - **Acceptance Criteria:**
-  1. [x] Complete docs: `docs/INSTALLATION.md`, `docs/USAGE.md`, `docs/COMPATIBILITY.md`, `docs/TROUBLESHOOTING.md`, `docs/MANUAL_TESTING.md`.
-  2. [x] Full test suite passes from a clean state (`54/54 OK`).
-  3. [x] Git repository initialized on `main` and committed cleanly (no public release).
-  4. [ ] User completes manual installation & real-world testing in Antigravity and approves the final release.
+  1. [x] Complete docs: `docs/INSTALLATION.md`, `docs/USAGE.md`, `docs/COMPATIBILITY.md`, `docs/TROUBLESHOOTING.md`, `docs/MANUAL_TESTING.md`, plus `AUTONOMOUS_TEST_REPORT.md`.
+  2. [x] Full test suite passes from a clean checkout (`74 run: 73 OK, 1 skipped`).
+  3. [x] Git repository cleanly committed on `qa/autonomous-hardening` (recovery tag `baseline-m5-rc1` preserved on `main`; no public release).
+  4. [ ] Owner completes manual testing in main Antigravity UI and approves final release.

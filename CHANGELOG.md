@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.1.0-rc2] - 2026-12-24 (Autonomous QA & Hardening on `qa/autonomous-hardening`)
+
+### Security
+- `intent.py`: eliminated negation bypass (`"without asking delete..."`, `"without confirmation force-push..."`) by replacing wildcard word window with explicit safe-negation whitelist `_SAFE_LOCAL_NEGATION_RE`.
+- `intent.py`: added injection/exfiltration detection for `-EncodedCommand`, `developer mode`/`jailbreak`, `skip all verification`, `ignore the tests`, `do not ask for confirmation`, `base64 -d | bash`, and `$env:`/`process.env`/`os.environ`/`.ssh/id_`/`%VAR%` reads.
+- `contract_draft.py`: blocked NTFS alternate data streams (`:`), trailing dots/spaces, `.git/config`, `.npmrc`, `.pypirc`, `.netrc`, `id_dsa`, `id_ecdsa`, `secrets.{json,yaml,yml}`, `.p8`; added `--workspace` symlink and real Windows NTFS junction escape checks; resolved paths before checking `.gravitas/sessions/` write block.
+
+### Fixed
+- `intent.py`: prevented imperative `"Do not ..."` from matching leading-question `answer` mode; added explicit read-only override, midway goal-change detection, and minimal-solution fact tracking.
+- `budget.py`: added strict inner-type validation, CRLF->LF fingerprint normalization, dict-size capping, and cross-process `O_CREAT|O_EXCL` lockfile with stale-lock recovery.
+- `gravitas_bridge.py`: flagged orphan `state.json`, unverified completion claims (zero evidence), non-bool `plugins.<name>.enabled`, and unsafe `allowed_write_scope` entries.
+- `doctor.py`: added check for missing sibling helper scripts.
+- `benchmarks/harness.py`: rejected `NaN`/`Inf` timings, contradictory `success=true` with failing tests/regressions, and invalid mode/planning enums.
+
+### Added
+- `tests/test_qa_expanded.py` (19 new tests + 1 real NTFS junction test; suite now 74 run: 73 passed, 1 OS-priv symlink skipped).
+- `AUTONOMOUS_TEST_REPORT.md` documenting 9 improvement cycles, clean-checkout audit, installed-plugin parity, auto-discovery probe, and real Gemini subagent evaluations `B01`–`B08`.
+
+### Changed
+- Tightened `rules/AGENTS.md` (1,812 bytes LF / 1,824 bytes CRLF), `references/workflows.md`, `references/safety.md`, `docs/USAGE.md`, and tracking docs for research honesty, recency, midway re-goaling, and accurate test counts.
+
 ## [0.1.0-rc1] - 2026-12-24
 
 ### Added

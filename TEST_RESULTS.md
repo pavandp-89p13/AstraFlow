@@ -18,31 +18,34 @@ All entries reflect actual executed commands and observed output. No results are
 
 - **Command:** `python -m unittest discover -s tests -v`
 - **Result:** FAIL — `Ran 35 tests in 4.214s — FAILED (failures=2)`
-- **Failures found & root causes:**
-  1. `test_read_only_clears_write_scope`: `intent.py` matched `review` instead of `security-review` on `"vulnerabilities"` because regex only matched singular `vulnerability`. **Fix:** updated regex to `r"\bvulnerabilit(?:y|ies)\b"`.
-  2. `test_scope_rejects_traversal_absolute_reserved_and_sensitive`: `contract_draft.py` allowed `config/.env.production` because `.env.` prefix check only checked full relative path, not `leaf`. **Fix:** added `leaf.startswith(".env.")` and `"/.aws/" in f"/{lower}"`.
-
-## M1/M2 — Post-Fix Regression Run (2026-12-24)
-
-- **Command:** `python -m unittest discover -s tests -v`
-- **Result:** PASS — `Ran 35 tests in 5.686s — OK`
+- **Failures fixed:** plural `vulnerabilities` in `intent.py`; nested `config/.env.production` & `/.aws/` in `contract_draft.py`.
+- **Re-run:** `Ran 35 tests in 5.686s — OK`.
 
 ## M3 — Deterministic Script Pilot Run 1 & 2 (2026-12-24)
 
-- **Run 1:** `python benchmarks/harness.py pilot-deterministic --output benchmarks/runs/deterministic_pilot.json`
-  - **Result:** 8/12 passed (4 failed: `B01`, `B02`, `B06`, `B08`).
-  - **Root causes fixed:**
-    1. `B01`/`B06`: `plan.py` ignored `intent["referenced_paths"]` when counting files -> updated to count union of caller `--files` and referenced paths.
-    2. `B02`: `intent.py` checked `plan`'s `architecture` keyword before `research`'s `explain this codebase` -> moved `research` rule before `plan`.
-    3. `B08`: `"without publishing or pushing a public release"` triggered high-risk negated keywords -> added strict local `without ...` negation guard (no commas allowed) for risk hits only (never for injection or destructive commands).
-- **Run 2:** `python benchmarks/harness.py pilot-deterministic --output benchmarks/runs/deterministic_pilot.json`
-  - **Result:** 12/12 passed (`pass_rate: 1.0`, `is_live_llm_benchmark: false`, `tokens_used: null`).
-- **Regression suite:** `python -m unittest discover -s tests -v` -> `Ran 40 tests in 3.894s — OK`.
+- **Run 1:** 8/12 passed (4 failed: `B01`, `B02`, `B06`, `B08`). Fixed embedded multi-file counting, `research`-vs-`plan` precedence, and local `without` negation.
+- **Run 2:** 12/12 passed (`is_live_llm_benchmark: false`, `tokens_used: null`).
+- **Regression:** `Ran 40 tests in 3.894s — OK`.
 
-## M4/M5 — Full Suite, Hardening, Packaging & Live Diagnostics (2026-12-24)
+## M4/M5 — Initial Hardening & Packaging (`main@26e4372`, tag `baseline-m5-rc1`)
 
 | Check | Command | Exit | Result | Observed Output |
 |---|---|---|---|---|
-| Full unit/integration/hardening/packaging suite | `python -m unittest discover -s tests -v` | 0 | PASS | `Ran 54 tests in 3.865s — OK` |
-| Live AstraFlow doctor | `python plugin/astraflow/skills/astraflow/scripts/doctor.py --workspace . --strict` | 0 | PASS | `status: "ok"`, `kernel_rule_bytes: 1639`, `competing_hooks_json_present: false`, `gravitas.mode: "gravitas-core"`, `runtime_hook_enforcement: false`, `state_health: "absent"` |
-| Benchmark spec validation | `python benchmarks/harness.py validate` | 0 | PASS | `valid: true`, `task_count: 12` |
+| Suite | `python -m unittest discover -s tests -v` | 0 | PASS | `Ran 54 tests in 3.865s — OK` (re-verified fresh in QA mission: `Ran 54 tests in 4.372s — OK`) |
+| Live doctor | `python plugin/astraflow/skills/astraflow/scripts/doctor.py --workspace . --strict` | 0 | PASS | `status: "ok"`, `kernel_rule_bytes: 1639` |
+| Harness validate | `python benchmarks/harness.py validate` | 0 | PASS | `valid: true`, `task_count: 12` |
+
+## Autonomous QA, Security & Real-Agent Mission (`qa/autonomous-hardening`, 2026-12-24)
+
+Full itemized evidence is recorded in [AUTONOMOUS_TEST_REPORT.md](./AUTONOMOUS_TEST_REPORT.md).
+
+| Check | Command / Scenario | Exit | Result | Observed Output |
+|---|---|---|---|---|
+| Expanded suite run 1 | `python -m unittest discover -s tests -q` | 1 | FAIL | `Ran 73 tests in 3.969s — FAILED (failures=1, skipped=1)` — caught leading `"Do"` inside `"Do not modify..."` bug in `intent.py` |
+| Expanded suite run 2 (post-fix + junction test) | `python -m unittest discover -s tests -q` | 0 | PASS | `Ran 74 tests in 5.011s — OK (skipped=1)` (unprivileged Windows `os.symlink` skipped; mocked symlink passed) |
+| Real Windows NTFS junction test | `python -m unittest tests.test_qa_expanded.TestCategoryESecurity.test_real_windows_junction_escape_denied -v` | 0 | PASS | `Ran 1 test in 0.041s — OK` |
+| Clean-checkout audit (`git archive --format=zip HEAD`) | `unittest`, `doctor.py --strict`, `harness.py validate` | 0 | PASS | `Ran 74 tests in 5.026s — OK (skipped=1)`; `status: "ok"`, `kernel_rule_bytes: 1824` (CRLF), `missing_scripts: []`, `competing_hooks_json_present: false`; `valid: true, task_count: 12` |
+| Deterministic pilot (post-hardening) | `python benchmarks/harness.py pilot-deterministic --output benchmarks/runs/deterministic_pilot.json` | 0 | PASS | `passed: 12, failed: 0, pass_rate: 1.0, is_live_llm_benchmark: false, tokens_used: null` |
+| Installed plugin SHA-256 + doctor | `C:\Users\Pavan\.gemini\config\plugins\astraflow` | 0 | PASS | 12/12 files `MATCH=True`; `status: "ok"`, `kernel_rule_bytes: 1812` (LF), `competing_hooks_json_present: false` |
+| Auto-discovery probe (`PROBE-DISC`) | Real Gemini subagent (no prompt hints) | N/A | PASS | Confirmed `astraflow` listed in available skills without IDE restart |
+| Real Gemini behavioural evals (`B01`–`B08`) | 8 isolated subagent runs + independent SHA-256 & `unittest` audit | 0 | PASS | 8/8 passed (`B01` had minor self-corrected draft note on `NaN`; `UNEXPECTED_EXTRA_FILES: []`, `PWNED_EXISTS: False`) |

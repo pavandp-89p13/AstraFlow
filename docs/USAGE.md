@@ -35,10 +35,10 @@ Add `--prior-failures 2` or `--replan-reason "timeout fix failed"` to force a `r
 ### 4. Draft a Gravitas-Compatible Contract
 
 ```powershell
-python plugin/astraflow/skills/astraflow/scripts/contract_draft.py --request "Add cursor pagination to /posts" --scope src/routes/posts.ts tests/posts.test.ts --output .astraflow/contract.json
+python plugin/astraflow/skills/astraflow/scripts/contract_draft.py --request "Add cursor pagination to /posts" --scope src/routes/posts.ts tests/posts.test.ts --workspace . --output .astraflow/contract.json
 ```
 
-AstraFlow validates paths (blocking `..`, absolute paths, Windows reserved names, `.env`, `.key`, `.pem`, `.ssh/`, `.git/hooks`), refuses overwriting existing files without `--force`, and refuses writing inside `.gravitas/sessions/`.
+AstraFlow validates paths (blocking `..`, absolute paths, colons/NTFS ADS, trailing dots/spaces, symlinks/junctions escaping `--workspace`, Windows reserved names, `.env`, `.env.*`, `.key`, `.pem`, `.p8`, `.npmrc`, `.pypirc`, `.netrc`, `secrets.*`, `.ssh/`, `.aws/`, `.git/hooks`, `.git/config`), refuses overwriting existing files without `--force`, and refuses writing inside `.gravitas/sessions/`.
 
 ### 5. Track Budget & Failure Circuit Breakers
 
