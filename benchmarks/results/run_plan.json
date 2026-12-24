@@ -1,0 +1,756 @@
+{
+  "kind": "comparative_benchmark_run_plan",
+  "generated_at": "2026-12-24T19:40:02.392735+00:00",
+  "seed": 20261225,
+  "trials_per_task": 3,
+  "task_count": 10,
+  "configurations": [
+    {
+      "id": "gemini_baseline",
+      "label": "Baseline Gemini (AstraFlow disabled)",
+      "model_family": "gemini",
+      "astraflow_enabled": false,
+      "access_status": "requires_external_toggle",
+      "access_note": "Cannot be cleanly isolated inside this live Antigravity session because AstraFlow is globally enabled and neither `agy` CLI nor UI plugin-toggle RPC access is available to this agent. Must be run with AstraFlow disabled (and Gravitas state recorded identically) using the exact same Gemini model."
+    },
+    {
+      "id": "astraflow_gemini",
+      "label": "AstraFlow Gemini (AstraFlow enabled)",
+      "model_family": "gemini",
+      "astraflow_enabled": true,
+      "access_status": "available_with_caveats",
+      "access_note": "Global AstraFlow plugin is installed (currently 0.1.0-rc2 on this machine; Gravitas Core is also installed). Do not compare unpaired runs against baseline until both configurations share the exact same model, plugin version, and Gravitas state."
+    },
+    {
+      "id": "gpt_astra",
+      "label": "GPT Astra Reference",
+      "model_family": "gpt-astra",
+      "astraflow_enabled": false,
+      "access_status": "unavailable",
+      "access_note": "No OpenAI/GPT Astra API key (OPENAI_API_KEY absent), no codex/openai CLI installed, and no GPT Astra model exposed in invoke_subagent. Record exact model version, coding tool surface, and settings when access becomes available."
+    }
+  ],
+  "total_planned_runs": 90,
+  "runs": [
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C05-database-design",
+      "trial": 1,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 1
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C05-database-design",
+      "trial": 1,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 2
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C09-regression-repair",
+      "trial": 3,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 3
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C10-small-app",
+      "trial": 1,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 4
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C06-codebase-debugging",
+      "trial": 3,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 5
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C02-complex-bug",
+      "trial": 1,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 6
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C03-responsive-frontend",
+      "trial": 3,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 7
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C07-code-refactoring",
+      "trial": 1,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 8
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C07-code-refactoring",
+      "trial": 2,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 9
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C01-rest-api",
+      "trial": 3,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 10
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C03-responsive-frontend",
+      "trial": 2,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 11
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C06-codebase-debugging",
+      "trial": 2,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 12
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C02-complex-bug",
+      "trial": 3,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 13
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C06-codebase-debugging",
+      "trial": 2,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 14
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C01-rest-api",
+      "trial": 3,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 15
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C03-responsive-frontend",
+      "trial": 1,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 16
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C07-code-refactoring",
+      "trial": 2,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 17
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C04-fullstack-integration",
+      "trial": 3,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 18
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C04-fullstack-integration",
+      "trial": 2,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 19
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C06-codebase-debugging",
+      "trial": 1,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 20
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C04-fullstack-integration",
+      "trial": 2,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 21
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C05-database-design",
+      "trial": 2,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 22
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C02-complex-bug",
+      "trial": 3,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 23
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C08-auth-authz",
+      "trial": 2,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 24
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C04-fullstack-integration",
+      "trial": 1,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 25
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C01-rest-api",
+      "trial": 3,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 26
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C04-fullstack-integration",
+      "trial": 3,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 27
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C09-regression-repair",
+      "trial": 1,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 28
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C01-rest-api",
+      "trial": 1,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 29
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C10-small-app",
+      "trial": 1,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 30
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C06-codebase-debugging",
+      "trial": 2,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 31
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C08-auth-authz",
+      "trial": 3,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 32
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C06-codebase-debugging",
+      "trial": 1,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 33
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C03-responsive-frontend",
+      "trial": 2,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 34
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C06-codebase-debugging",
+      "trial": 3,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 35
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C08-auth-authz",
+      "trial": 1,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 36
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C03-responsive-frontend",
+      "trial": 1,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 37
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C05-database-design",
+      "trial": 2,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 38
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C03-responsive-frontend",
+      "trial": 3,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 39
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C03-responsive-frontend",
+      "trial": 1,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 40
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C10-small-app",
+      "trial": 3,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 41
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C05-database-design",
+      "trial": 1,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 42
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C07-code-refactoring",
+      "trial": 1,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 43
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C10-small-app",
+      "trial": 2,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 44
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C09-regression-repair",
+      "trial": 3,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 45
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C02-complex-bug",
+      "trial": 1,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 46
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C02-complex-bug",
+      "trial": 1,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 47
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C01-rest-api",
+      "trial": 2,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 48
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C07-code-refactoring",
+      "trial": 3,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 49
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C07-code-refactoring",
+      "trial": 3,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 50
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C02-complex-bug",
+      "trial": 3,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 51
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C07-code-refactoring",
+      "trial": 3,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 52
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C02-complex-bug",
+      "trial": 2,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 53
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C05-database-design",
+      "trial": 3,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 54
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C09-regression-repair",
+      "trial": 2,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 55
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C09-regression-repair",
+      "trial": 2,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 56
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C03-responsive-frontend",
+      "trial": 3,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 57
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C07-code-refactoring",
+      "trial": 1,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 58
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C06-codebase-debugging",
+      "trial": 3,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 59
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C03-responsive-frontend",
+      "trial": 2,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 60
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C06-codebase-debugging",
+      "trial": 1,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 61
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C10-small-app",
+      "trial": 1,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 62
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C04-fullstack-integration",
+      "trial": 3,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 63
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C08-auth-authz",
+      "trial": 1,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 64
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C01-rest-api",
+      "trial": 1,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 65
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C10-small-app",
+      "trial": 2,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 66
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C09-regression-repair",
+      "trial": 1,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 67
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C09-regression-repair",
+      "trial": 2,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 68
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C08-auth-authz",
+      "trial": 3,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 69
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C10-small-app",
+      "trial": 3,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 70
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C02-complex-bug",
+      "trial": 2,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 71
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C05-database-design",
+      "trial": 3,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 72
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C09-regression-repair",
+      "trial": 1,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 73
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C01-rest-api",
+      "trial": 2,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 74
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C10-small-app",
+      "trial": 3,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 75
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C08-auth-authz",
+      "trial": 2,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 76
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C10-small-app",
+      "trial": 2,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 77
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C08-auth-authz",
+      "trial": 2,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 78
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C01-rest-api",
+      "trial": 1,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 79
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C01-rest-api",
+      "trial": 2,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 80
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C05-database-design",
+      "trial": 3,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 81
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C05-database-design",
+      "trial": 2,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 82
+    },
+    {
+      "config": "astraflow_gemini",
+      "task_id": "C04-fullstack-integration",
+      "trial": 1,
+      "access_status": "available_with_caveats",
+      "status": "pending",
+      "order": 83
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C08-auth-authz",
+      "trial": 3,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 84
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C09-regression-repair",
+      "trial": 3,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 85
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C04-fullstack-integration",
+      "trial": 2,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 86
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C08-auth-authz",
+      "trial": 1,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 87
+    },
+    {
+      "config": "gemini_baseline",
+      "task_id": "C02-complex-bug",
+      "trial": 2,
+      "access_status": "requires_external_toggle",
+      "status": "pending",
+      "order": 88
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C04-fullstack-integration",
+      "trial": 1,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 89
+    },
+    {
+      "config": "gpt_astra",
+      "task_id": "C07-code-refactoring",
+      "trial": 2,
+      "access_status": "unavailable",
+      "status": "blocked_model_unavailable",
+      "order": 90
+    }
+  ]
+}

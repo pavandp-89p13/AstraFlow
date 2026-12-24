@@ -1,0 +1,6 @@
+[
+  { "id": "api", "name": "Core API", "status": "healthy", "latency_ms": 42 },
+  { "id": "auth", "name": "Auth Service", "status": "degraded", "latency_ms": 210 },
+  { "id": "billing", "name": "Billing Worker", "status": "down", "latency_ms": null },
+  { "id": "search", "name": "Search Index", "status": "healthy", "latency_ms": 88 }
+]

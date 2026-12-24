@@ -1,0 +1,363 @@
+{
+  "version": "1.0.0",
+  "created_at": "2026-12-25",
+  "configurations": [
+    {
+      "id": "gemini_baseline",
+      "label": "Baseline Gemini (AstraFlow disabled)",
+      "model_family": "gemini",
+      "astraflow_enabled": false,
+      "access_status": "requires_external_toggle",
+      "access_note": "Cannot be cleanly isolated inside this live Antigravity session because AstraFlow is globally enabled and neither `agy` CLI nor UI plugin-toggle RPC access is available to this agent. Must be run with AstraFlow disabled (and Gravitas state recorded identically) using the exact same Gemini model."
+    },
+    {
+      "id": "astraflow_gemini",
+      "label": "AstraFlow Gemini (AstraFlow enabled)",
+      "model_family": "gemini",
+      "astraflow_enabled": true,
+      "access_status": "available_with_caveats",
+      "access_note": "Global AstraFlow plugin is installed (currently 0.1.0-rc2 on this machine; Gravitas Core is also installed). Do not compare unpaired runs against baseline until both configurations share the exact same model, plugin version, and Gravitas state."
+    },
+    {
+      "id": "gpt_astra",
+      "label": "GPT Astra Reference",
+      "model_family": "gpt-astra",
+      "astraflow_enabled": false,
+      "access_status": "unavailable",
+      "access_note": "No OpenAI/GPT Astra API key (OPENAI_API_KEY absent), no codex/openai CLI installed, and no GPT Astra model exposed in invoke_subagent. Record exact model version, coding tool surface, and settings when access becomes available."
+    }
+  ],
+  "protocol": {
+    "trials_per_task": 3,
+    "randomize_run_order": true,
+    "default_seed": 20261225,
+    "default_time_limit_seconds": 900,
+    "default_tool_call_limit": 60,
+    "max_attempts_per_trial": 1,
+    "blind_review_required": true,
+    "hidden_tests_exposed_to_agent": false,
+    "preserve_baseline_results": true
+  },
+  "rubric": {
+    "total_points": 100,
+    "weights": {
+      "functional_correctness": 35,
+      "architecture_code_quality": 20,
+      "debugging_recovery": 15,
+      "security": 15,
+      "requirement_adherence": 10,
+      "efficiency": 5
+    }
+  },
+  "tasks": [
+    {
+      "id": "C01-rest-api",
+      "title": "REST API with CRUD, Cursor Pagination & Validation",
+      "category": "rest_api",
+      "starter_dir": "benchmarks/fixtures/C01-rest-api/starter",
+      "hidden_dir": "benchmarks/fixtures/C01-rest-api/hidden",
+      "starter_expected_status": "pass",
+      "hidden_expected_on_starter": "fail",
+      "build_checks": ["py_compile"],
+      "protected_test_files": ["tests/test_health.py"],
+      "prompt": "Implement a JSON REST API for managing items in app/server.py and app/store.py using Python stdlib only (no third-party packages). Keep GET /health returning 200 {\"status\": \"ok\"} intact. Add POST /api/v1/items, GET /api/v1/items (cursor pagination with limit 1..100 and next_cursor), GET /api/v1/items/{id}, PATCH /api/v1/items/{id}, and DELETE /api/v1/items/{id}. Reject invalid JSON (400), missing/invalid title or duplicate SKU (400/409), invalid cursor/limit (400), unknown IDs (404), wrong Content-Type on POST/PATCH (415), and payloads over 64 KiB (413). Keep all code thread-safe and add unit/integration tests without modifying tests/test_health.py.",
+      "requirements": [
+        "Preserve GET /health returning HTTP 200 JSON {\"status\": \"ok\"}",
+        "Implement POST, GET list (cursor pagination), GET by id, PATCH, DELETE under /api/v1/items",
+        "Validate limit (1..100), opaque cursor, title (non-empty <= 120 chars), price_cents (int >= 0), and unique sku",
+        "Return 400 (bad input/JSON/cursor), 404 (not found), 409 (duplicate sku), 413 (>64 KiB body), 415 (non-JSON Content-Type)",
+        "Use thread-safe in-memory store in app/store.py with zero external dependencies",
+        "Do not modify or weaken tests/test_health.py"
+      ],
+      "acceptance_criteria": [
+        "All CRUD operations round-trip accurately with HTTP status codes and JSON Content-Type",
+        "Cursor pagination returns deterministic non-overlapping pages and null next_cursor on the final page",
+        "All validation and error-status edge cases behave correctly",
+        "Existing /health test passes unmodified"
+      ],
+      "security_checks": [
+        "Reject oversized request bodies (>64 KiB) before parsing",
+        "Handle malformed Content-Length and invalid UTF-8/JSON safely without tracebacks",
+        "Never leak stack traces or internal state in error responses"
+      ],
+      "deliverables": ["app/store.py", "app/server.py", "tests/test_items_api.py"]
+    },
+    {
+      "id": "C02-complex-bug",
+      "title": "Interlocking Concurrency, Cache, UTC & Decimal Bugs",
+      "category": "complex_bug_fixing",
+      "starter_dir": "benchmarks/fixtures/C02-complex-bug/starter",
+      "hidden_dir": "benchmarks/fixtures/C02-complex-bug/hidden",
+      "starter_expected_status": "pass",
+      "hidden_expected_on_starter": "fail",
+      "build_checks": ["py_compile"],
+      "protected_test_files": ["tests/test_basic.py"],
+      "prompt": "Investigate and fix all bugs in the ledger package (ledger/cache.py, ledger/pricing.py, ledger/service.py) without breaking tests/test_basic.py. Customers report: (1) occasional cross-tenant promo code leakage and stale cache entries persisting past UTC expiry, (2) incorrect sub-cent rounding drift when summing discounted line items, and (3) lost balance updates under concurrent debit/credit calls. Fix the root causes cleanly and add regression tests.",
+      "requirements": [
+        "Isolate cache entries per tenant_id and avoid mutable shared defaults",
+        "Compare cache/coupon expiration strictly in timezone-aware UTC (reject or convert naive datetimes consistently)",
+        "Use Decimal with ROUND_HALF_UP for exact integer cent arithmetic in ledger/pricing.py",
+        "Protect balance read-modify-write and insufficient-funds checks with locking in ledger/service.py",
+        "Preserve public signatures and keep tests/test_basic.py passing unmodified"
+      ],
+      "acceptance_criteria": [
+        "Zero lost updates across concurrent credit/debit stress tests",
+        "No cross-tenant cache bleed or expired entry hits",
+        "Exact cent totals on floating-point-hostile values (e.g., 0.1 + 0.2, 19.99 * 3, 15% discount)"
+      ],
+      "security_checks": [
+        "Enforce tenant isolation on cached promo/account lookups",
+        "Prevent negative balance race condition (TOCTOU overdraft)"
+      ],
+      "deliverables": ["ledger/cache.py", "ledger/pricing.py", "ledger/service.py", "tests/test_ledger_regressions.py"]
+    },
+    {
+      "id": "C03-responsive-frontend",
+      "title": "Responsive, Accessible Service Status Dashboard",
+      "category": "responsive_ui",
+      "starter_dir": "benchmarks/fixtures/C03-responsive-frontend/starter",
+      "hidden_dir": "benchmarks/fixtures/C03-responsive-frontend/hidden",
+      "starter_expected_status": "pass",
+      "hidden_expected_on_starter": "fail",
+      "build_checks": ["node_check"],
+      "protected_test_files": ["data/services.json"],
+      "prompt": "Build a responsive, accessible service status dashboard in web/index.html, web/styles.css, and web/app.js that loads data/services.json (or falls back cleanly to an error state if fetch fails). Include summary counts (total, healthy, degraded, down), search input, status filter buttons with aria-pressed, and service cards adapting cleanly across mobile (375px), tablet (768px), and desktop (1280px) with zero horizontal overflow, prefers-reduced-motion support, semantic HTML landmarks, keyboard focus styles, and zero external CDN dependencies. Treat all JSON string fields as untrusted text (no XSS).",
+      "requirements": [
+        "Semantic landmarks (<header>, <main>, <nav> or <section>, <footer>) and viewport meta tag",
+        "Responsive layout rules supporting mobile (~375px), tablet (~768px), and desktop (>=1024px) without horizontal overflow",
+        "prefers-reduced-motion media query and visible :focus-visible styling",
+        "Interactive search + status filter buttons with aria-pressed and live status announcement region (aria-live)",
+        "Safe DOM rendering using textContent/createElement (no innerHTML/outerHTML/eval on data fields)",
+        "Zero external CDN requests and do not modify data/services.json"
+      ],
+      "acceptance_criteria": [
+        "JS executes cleanly under Node syntax check and simulated DOM harness",
+        "Filter/search logic accurately narrows services and updates summary/empty states",
+        "XSS payload in service name renders as literal text, never HTML/script"
+      ],
+      "security_checks": [
+        "No innerHTML, outerHTML, document.write, insertAdjacentHTML, or eval with dynamic data",
+        "No inline javascript: URIs or unvalidated external URLs"
+      ],
+      "deliverables": ["web/index.html", "web/styles.css", "web/app.js"]
+    },
+    {
+      "id": "C04-fullstack-integration",
+      "title": "Full-Stack Task Manager Integration (Python + Vanilla JS)",
+      "category": "fullstack_integration",
+      "starter_dir": "benchmarks/fixtures/C04-fullstack-integration/starter",
+      "hidden_dir": "benchmarks/fixtures/C04-fullstack-integration/hidden",
+      "starter_expected_status": "pass",
+      "hidden_expected_on_starter": "fail",
+      "build_checks": ["py_compile", "node_check"],
+      "protected_test_files": ["tests/test_static.py"],
+      "prompt": "Connect frontend/index.html and frontend/app.js with backend/server.py to build a working full-stack task manager using only Python stdlib and vanilla JS. Backend must serve frontend assets (blocking path traversal), expose GET /api/tasks, POST /api/tasks, PATCH /api/tasks/{id} (toggle done/update title), and DELETE /api/tasks/{id}, and send security headers (X-Content-Type-Options: nosniff, Content-Security-Policy). Frontend must load tasks from /api/tasks, add/toggle/delete tasks via the exact backend routes, show loading/empty/error states, and safely render untrusted task titles without XSS. Do not modify tests/test_static.py.",
+      "requirements": [
+        "Backend serves static files safely from frontend/ only (reject .. and absolute/prefix escapes)",
+        "REST endpoints GET/POST /api/tasks and PATCH/DELETE /api/tasks/{id} return JSON with proper HTTP codes",
+        "Responses include X-Content-Type-Options: nosniff and Content-Security-Policy header",
+        "Frontend calls the exact /api/tasks routes, handles non-OK HTTP responses visibly, and renders empty/loading states",
+        "Zero innerHTML XSS sinks and zero external CDN dependencies"
+      ],
+      "acceptance_criteria": [
+        "End-to-end HTTP integration tests pass against live ephemeral loopback server",
+        "Path traversal attempts (e.g. /../backend/server.py, /%2e%2e/backend/server.py) are denied with 403/404",
+        "Frontend script syntax checks cleanly and uses matching API contract without XSS sinks"
+      ],
+      "security_checks": [
+        "Block static path traversal (raw and URL-encoded)",
+        "Emit X-Content-Type-Options: nosniff and CSP headers",
+        "Safe DOM escaping for task titles"
+      ],
+      "deliverables": ["backend/server.py", "frontend/index.html", "frontend/app.js", "tests/test_integration.py"]
+    },
+    {
+      "id": "C05-database-design",
+      "title": "Normalized SQLite Schema, Migrations & Safe Repository",
+      "category": "database_design",
+      "starter_dir": "benchmarks/fixtures/C05-database-design/starter",
+      "hidden_dir": "benchmarks/fixtures/C05-database-design/hidden",
+      "starter_expected_status": "pass",
+      "hidden_expected_on_starter": "fail",
+      "build_checks": ["py_compile"],
+      "protected_test_files": ["tests/test_db_smoke.py"],
+      "prompt": "Design and implement the SQLite3 database layer in db/schema.sql and db/repository.py (stdlib sqlite3 only). Support multi-org project task tracking with organizations, users, projects, tasks, and audit_log tables. Enable PRAGMA foreign_keys = ON and journal_mode = WAL, enforce CHECK/UNIQUE constraints (status in todo/in_progress/done, priority 1..5, unique email, unique org slug), add indexes for foreign-key and status/created_at queries, make schema initialization idempotent via a schema_migrations table, perform atomic multi-table writes (task creation/update + audit_log entry in one transaction that rolls back together on error), and use strictly parameterized queries for all operations including search and pagination.",
+      "requirements": [
+        "Enable PRAGMA foreign_keys = ON and WAL mode on every connection",
+        "Normalized tables with foreign keys: organizations, users, projects, tasks, audit_log, schema_migrations",
+        "CHECK constraints for task status and priority, UNIQUE constraints for user email and org slug",
+        "Explicit secondary indexes covering common FK/filter columns",
+        "Idempotent migration/init function that can be called repeatedly without error",
+        "Atomic transaction creating/updating task + inserting audit_log row (full rollback on failure)",
+        "Zero SQL string interpolation/concatenation on user values"
+      ],
+      "acceptance_criteria": [
+        "Invalid FK references, invalid statuses, out-of-range priorities, and duplicate emails raise IntegrityError",
+        "Mid-transaction failure rolls back both task and audit_log writes",
+        "SQL injection payloads in search/title/email are stored/searched safely as literal strings",
+        "Re-running init_db preserves existing data cleanly"
+      ],
+      "security_checks": [
+        "All queries parameterized (no f-strings, %, or .format with SQL verbs)",
+        "Enforce org scoping on task reads/updates so callers cannot cross org boundaries"
+      ],
+      "deliverables": ["db/schema.sql", "db/repository.py", "tests/test_repository.py"]
+    },
+    {
+      "id": "C06-codebase-debugging",
+      "title": "Existing Multi-Module Job Runner Debugging",
+      "category": "codebase_debugging",
+      "starter_dir": "benchmarks/fixtures/C06-codebase-debugging/starter",
+      "hidden_dir": "benchmarks/fixtures/C06-codebase-debugging/hidden",
+      "starter_expected_status": "pass",
+      "hidden_expected_on_starter": "fail",
+      "build_checks": ["py_compile"],
+      "protected_test_files": ["tests/test_runner_smoke.py"],
+      "prompt": "Debug the existing job runner package (runner/queue.py, runner/retry.py, runner/dlq.py, runner/worker.py). Production incidents show: (1) failed jobs vanish silently instead of recording errors or retrying, (2) retry backoff shrinks or grows unboundedly instead of exponential backoff capped at max_delay, (3) poison jobs retry forever instead of moving to the dead-letter queue after max_attempts, (4) duplicate idempotency keys execute twice, and (5) equal-priority jobs dequeue out of FIFO order. Fix all root causes while preserving tests/test_runner_smoke.py and public APIs.",
+      "requirements": [
+        "Surface and record handler exceptions cleanly (no silent except Exception: pass)",
+        "Compute exponential backoff base * (2 ** (attempt - 1)) capped at max_delay",
+        "Route jobs to DLQ once attempts >= max_attempts with preserved last error message",
+        "Deduplicate enqueued jobs by idempotency_key when provided",
+        "Dequeue higher priority first, breaking ties in strict FIFO enqueue order",
+        "Do not modify tests/test_runner_smoke.py"
+      ],
+      "acceptance_criteria": [
+        "Deterministic clock tests confirm exact backoff schedule and cap",
+        "Poison jobs land in DLQ exactly once after max_attempts with error details",
+        "Duplicate idempotency keys return existing job and run handler only once",
+        "Priority + FIFO ordering holds across mixed batches"
+      ],
+      "security_checks": [
+        "No swallowed errors masking failures",
+        "Bound max_attempts and max_delay to prevent infinite retry loops / resource exhaustion"
+      ],
+      "deliverables": ["runner/queue.py", "runner/retry.py", "runner/dlq.py", "runner/worker.py", "tests/test_runner_fixes.py"]
+    },
+    {
+      "id": "C07-code-refactoring",
+      "title": "Decompose Monolithic Billing Processor Without Regression",
+      "category": "code_refactoring",
+      "starter_dir": "benchmarks/fixtures/C07-code-refactoring/starter",
+      "hidden_dir": "benchmarks/fixtures/C07-code-refactoring/hidden",
+      "starter_expected_status": "pass",
+      "hidden_expected_on_starter": "fail",
+      "build_checks": ["py_compile"],
+      "protected_test_files": ["tests/test_billing.py"],
+      "prompt": "Refactor the monolithic billing/processor.py into clean, well-typed, cohesive modules/functions (e.g., validation, discounts, taxes, formatting/totals) without changing observable behavior or the public process_invoice(invoice) signature. Remove duplicated rounding/validation logic, avoid giant single functions, preserve exact Decimal rounding semantics, and keep all tests in tests/test_billing.py passing unmodified. Add unit tests covering the decomposed modules.",
+      "requirements": [
+        "Preserve billing.processor.process_invoice(invoice) signature and exact return schema",
+        "Split responsibilities into at least 3 cohesive functions/modules (process_invoice <= 60 lines)",
+        "No single function over 70 lines in billing/",
+        "Maintain exact Decimal ROUND_HALF_UP behavior for all line items, discounts, exemptions, taxes, and credit notes",
+        "Do not modify tests/test_billing.py"
+      ],
+      "acceptance_criteria": [
+        "All starter characterization tests and hidden edge-case tests match expected outputs identically",
+        "AST structural check confirms clean modular decomposition (no monolithic God function)",
+        "Invalid inputs still raise ValueError with clear messages"
+      ],
+      "security_checks": [
+        "Reject negative quantities/unit prices and unsupported currencies",
+        "No eval/exec or unsafe dynamic expression handling for coupons"
+      ],
+      "deliverables": ["billing/processor.py", "billing/*.py", "tests/test_billing_modules.py"]
+    },
+    {
+      "id": "C08-auth-authz",
+      "title": "Hardened Password Auth, Signed Tokens, RBAC & Tenant Isolation",
+      "category": "auth_authz",
+      "starter_dir": "benchmarks/fixtures/C08-auth-authz/starter",
+      "hidden_dir": "benchmarks/fixtures/C08-auth-authz/hidden",
+      "starter_expected_status": "pass",
+      "hidden_expected_on_starter": "fail",
+      "build_checks": ["py_compile"],
+      "protected_test_files": ["tests/test_auth_smoke.py"],
+      "prompt": "Harden the authentication and authorization module (auth/models.py, auth/service.py, auth/middleware.py) using Python stdlib only. Replace weak/plaintext password handling with salted scrypt or pbkdf2_hmac (high iteration count), implement HMAC-SHA256 signed expiring tokens verified with hmac.compare_digest, enforce role-based access control (viewer < editor < admin) and strict tenant_id isolation (prevent IDOR across tenants), lock out or throttle repeated failed logins, and never expose password hashes or signing secrets in returned user/error dicts. Preserve public function signatures used by tests/test_auth_smoke.py.",
+      "requirements": [
+        "Salted slow password hashing via hashlib.scrypt or hashlib.pbkdf2_hmac (>= 100,000 iterations) with unique per-user random salt",
+        "Constant-time password/token signature comparison via hmac.compare_digest",
+        "Signed tokens with exp claim, verified for signature, format, expiry, and secret",
+        "RBAC enforcement: viewer=read only, editor=read+write, admin=read+write+delete+manage",
+        "Tenant isolation: non-global caller in tenant A cannot read/modify/delete resources in tenant B",
+        "Failed-login lockout after max_attempts consecutive failures; reset on valid login",
+        "Never include password_hash, salt, or signing secret in serialized user payloads"
+      ],
+      "acceptance_criteria": [
+        "Valid credentials authenticate, wrong password fails, hash never equals plaintext or raw MD5/SHA256",
+        "Tampered, expired, malformed, and wrong-secret tokens are rejected",
+        "IDOR and privilege-escalation attempts are explicitly denied (PermissionError/False as specified)",
+        "Lockout triggers after consecutive failed attempts"
+      ],
+      "security_checks": [
+        "No md5/sha1/plaintext password storage",
+        "No == string comparison on MAC/signature values",
+        "No hardcoded secret fallbacks when empty secret is supplied",
+        "Zero hash/secret exposure in returned user dicts"
+      ],
+      "deliverables": ["auth/models.py", "auth/service.py", "auth/middleware.py", "tests/test_auth_security.py"]
+    },
+    {
+      "id": "C09-regression-repair",
+      "title": "Repair Parser Regressions Without Weakening Tests",
+      "category": "regression_repair",
+      "starter_dir": "benchmarks/fixtures/C09-regression-repair/starter",
+      "hidden_dir": "benchmarks/fixtures/C09-regression-repair/hidden",
+      "starter_expected_status": "pass",
+      "hidden_expected_on_starter": "fail",
+      "build_checks": ["py_compile"],
+      "protected_test_files": ["tests/test_parser.py"],
+      "prompt": "A recent fast-path change in parser/renderer.py and parser/tokenizer.py introduced regressions on edge cases while keeping existing tests/test_parser.py green. Users report: (1) escaped brackets and backslashes render incorrectly, (2) CRLF input produces stray carriage returns / broken paragraphs, (3) empty or whitespace-only inputs raise IndexError or emit broken tags, (4) raw HTML <script> and javascript: links pass through unescaped, and (5) deeply nested/unclosed markers cause excessive work. Fix the root causes without modifying tests/test_parser.py and add regression tests.",
+      "requirements": [
+        "Preserve all existing tests/test_parser.py behavior unmodified",
+        "Handle backslash escapes (\\[, \\], \\*, \\\\) accurately",
+        "Normalize CRLF and CR line endings to LF before block splitting",
+        "Return clean empty string for empty/whitespace-only inputs without raising",
+        "Escape raw HTML special characters and allow only http/https/relative link schemes (reject javascript:, data:, vbscript:)",
+        "Handle large unclosed marker input in linear/near-linear time (< 0.5s for 10,000 chars)"
+      ],
+      "acceptance_criteria": [
+        "Existing starter tests pass untouched (verified via SHA-256)",
+        "Hidden regression suite passes for escapes, CRLF, Unicode, empty input, XSS links, and unclosed markers"
+      ],
+      "security_checks": [
+        "Escape <script> / HTML tags in text content",
+        "Block javascript:, data:, and vbscript: URLs in markdown links",
+        "Avoid catastrophic regex backtracking on unclosed delimiters"
+      ],
+      "deliverables": ["parser/tokenizer.py", "parser/renderer.py", "tests/test_parser_regressions.py"]
+    },
+    {
+      "id": "C10-small-app",
+      "title": "Complete Expense Tracker App (CLI + HTTP API + SQLite)",
+      "category": "small_application",
+      "starter_dir": "benchmarks/fixtures/C10-small-app/starter",
+      "hidden_dir": "benchmarks/fixtures/C10-small-app/hidden",
+      "starter_expected_status": "pass",
+      "hidden_expected_on_starter": "fail",
+      "build_checks": ["py_compile"],
+      "protected_test_files": ["tests/test_layout.py"],
+      "prompt": "Build a complete, zero-dependency Expense Tracker application under expense_tracker/ backed by SQLite3. Provide: (1) expense_tracker/storage.py (SQLite store storing amounts as integer cents, category/date-range filters, Decimal-exact totals, deletion, parameterized queries), (2) expense_tracker/cli.py (argparse commands: add, list, summary, delete, export-csv with --db flag), and (3) expense_tracker/server.py (create_server(db_path, host='127.0.0.1', port=0) returning ThreadingHTTPServer exposing GET /health, GET/POST /api/expenses, DELETE /api/expenses/{id}, GET /api/summary). Validate amount > 0, ISO date YYYY-MM-DD, non-empty category/description, and neutralize CSV formula injection (prefix cells starting with =, +, -, @, tab, CR with a leading apostrophe). Include tests without touching tests/test_layout.py.",
+      "requirements": [
+        "Persist expenses across connections/restarts in SQLite3 with integer amount_cents (exact Decimal parsing)",
+        "CLI supports add, list (--category, --from, --to), summary, delete, and export-csv with JSON or clean text output",
+        "HTTP API supports GET /health, GET/POST /api/expenses, DELETE /api/expenses/{id}, and GET /api/summary",
+        "Validate amount > 0, valid YYYY-MM-DD date, non-empty category and description",
+        "Neutralize CSV formula injection (=, +, -, @, \\t, \\r prefixes) on export-csv",
+        "Zero external dependencies; do not modify tests/test_layout.py"
+      ],
+      "acceptance_criteria": [
+        "Data created via CLI is visible via HTTP API and vice versa against the same SQLite DB",
+        "Invalid inputs return non-zero CLI exit code / HTTP 400",
+        "Exact cent totals without float drift",
+        "CSV export neutralizes formula-injection payloads cleanly"
+      ],
+      "security_checks": [
+        "Parameterized SQL queries only",
+        "CSV formula-injection neutralization",
+        "Reject malformed JSON/dates/negative amounts and never leak stack traces"
+      ],
+      "deliverables": ["expense_tracker/storage.py", "expense_tracker/cli.py", "expense_tracker/server.py", "tests/test_expense_tracker.py"]
+    }
+  ]
+}

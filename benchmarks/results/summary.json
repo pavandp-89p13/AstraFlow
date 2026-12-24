@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-12-24T19:40:03.590018+00:00",
+  "round_id": null,
+  "total_observed_runs": 0,
+  "by_configuration": {
+    "gemini_baseline": {
+      "label": "Baseline Gemini (AstraFlow disabled)",
+      "access_status": "requires_external_toggle",
+      "n_runs": 0,
+      "average_score_100": null,
+      "task_success_rate": null,
+      "hidden_test_pass_rate": null,
+      "security_failures_total": null,
+      "regression_rate": null,
+      "avg_execution_seconds": null,
+      "avg_tool_calls": null,
+      "avg_total_tokens": null,
+      "avg_cost_usd": null,
+      "score_std_dev": null,
+      "per_task": {}
+    },
+    "astraflow_gemini": {
+      "label": "AstraFlow Gemini (AstraFlow enabled)",
+      "access_status": "available_with_caveats",
+      "n_runs": 0,
+      "average_score_100": null,
+      "task_success_rate": null,
+      "hidden_test_pass_rate": null,
+      "security_failures_total": null,
+      "regression_rate": null,
+      "avg_execution_seconds": null,
+      "avg_tool_calls": null,
+      "avg_total_tokens": null,
+      "avg_cost_usd": null,
+      "score_std_dev": null,
+      "per_task": {}
+    },
+    "gpt_astra": {
+      "label": "GPT Astra Reference",
+      "access_status": "unavailable",
+      "n_runs": 0,
+      "average_score_100": null,
+      "task_success_rate": null,
+      "hidden_test_pass_rate": null,
+      "security_failures_total": null,
+      "regression_rate": null,
+      "avg_execution_seconds": null,
+      "avg_tool_calls": null,
+      "avg_total_tokens": null,
+      "avg_cost_usd": null,
+      "score_std_dev": null,
+      "per_task": {}
+    }
+  },
+  "comparisons": [
+    {
+      "comparison": "astraflow_gemini vs gemini_baseline",
+      "classification": "inconclusive",
+      "reason": "missing_configuration_runs",
+      "shared_tasks": 0
+    },
+    {
+      "comparison": "gemini_baseline vs gpt_astra",
+      "classification": "inconclusive",
+      "reason": "missing_configuration_runs",
+      "shared_tasks": 0
+    },
+    {
+      "comparison": "astraflow_gemini vs gpt_astra",
+      "classification": "inconclusive",
+      "reason": "missing_configuration_runs",
+      "shared_tasks": 0
+    }
+  ]
+}
