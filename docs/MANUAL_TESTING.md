@@ -1,12 +1,28 @@
 # Manual Testing Checklist in Google Antigravity
 
-Automated tests cannot verify Antigravity's live UI plugin loading or multi-turn Gemini behavior. Complete these checks and report observed results so any issues can be fixed.
+Automated tests cannot verify Antigravity's live CLI binary (if absent locally), live UI plugin loading, or multi-turn Gemini behavior. Complete these checks and report observed results so any issues can be fixed.
 
-## 1. Plugin Installation & Discovery
-1. Install `plugin/astraflow` using [INSTALLATION.md](./INSTALLATION.md) (Option A).
-2. Restart or reload Antigravity.
-3. Confirm `astraflow` appears in your available skills/plugins list and no errors appear in plugin logs.
-4. Confirm there are **no** duplicate hook errors or Stop-gate loops.
+## 1. CLI Installation, Validation & Lifecycle (Requires `agy` CLI)
+1. From a repository checkout, validate strictly:
+   ```bash
+   agy plugin validate --strict .
+   ```
+   Expected: exit `0`, zero errors, zero warnings.
+2. Install from GitHub (once `0.1.0-rc3` is pushed to the default branch):
+   ```bash
+   agy plugin install https://github.com/pavandp-89p13/AstraFlow
+   ```
+3. Verify discovery and version:
+   ```bash
+   agy plugin list --json
+   ```
+   Expected: `astraflow` enabled, `version: "0.1.0-rc3"`, skill `astraflow` discovered, rule `AGENTS.md` discovered.
+4. Test uninstall and clean reinstall:
+   ```bash
+   agy plugin uninstall astraflow
+   agy plugin install https://github.com/pavandp-89p13/AstraFlow
+   ```
+5. Confirm there are **no** duplicate hook errors or Stop-gate loops.
 
 ## 2. Simple Task Restraint
 Ask: `"What does LICENSE specify in this repository?"`
@@ -30,7 +46,7 @@ Ask Antigravity to run:
 ```powershell
 python "$env:USERPROFILE\.gemini\config\plugins\astraflow\skills\astraflow\scripts\doctor.py" --workspace . --strict
 ```
-- **Expected:** Reports `gravitas-core` (advisory-only) on machines without Gravitas Native, or `gravitas-native` (delegating enforcement to Gravitas) if Gravitas Native is enabled.
+- **Expected:** Reports `plugin_version: "0.1.0-rc3"`, `gravitas-core` (advisory-only) on machines without Gravitas Native, or `gravitas-native` (delegating enforcement to Gravitas) if Gravitas Native is enabled.
 
 ## 7. Optional Live Pilot Benchmark Comparison (3 configs x 5 pilot tasks)
 Compare `default`, `gravitas`, and `astraflow` on pilot tasks `B01`, `B02`, `B03`, `B04`, and `B12` from `benchmarks/tasks.json`, record each real run JSON via `benchmarks/harness.py record-run`, and run `benchmarks/harness.py compare`.

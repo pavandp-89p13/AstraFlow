@@ -1,0 +1,26 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "astraflow",
+  "displayName": "AstraFlow",
+  "version": "0.1.0-rc3",
+  "description": "Adaptive agent workflow companion for Google Antigravity: intent framing, proportional planning, safety checks, recovery, and verification.",
+  "author": {
+    "name": "pavandp-89p13",
+    "url": "https://github.com/pavandp-89p13"
+  },
+  "homepage": "https://github.com/pavandp-89p13/AstraFlow",
+  "repository": "https://github.com/pavandp-89p13/AstraFlow",
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "planning",
+    "verification",
+    "safety",
+    "gravitas"
+  ],
+  "suggestedPrompts": [
+    "Run AstraFlow doctor.py to check my workspace and Gravitas runtime mode",
+    "Frame this multi-step task with AstraFlow intent and planning checks before editing",
+    "Draft a Gravitas-compatible contract for a feature change using AstraFlow"
+  ]
+}

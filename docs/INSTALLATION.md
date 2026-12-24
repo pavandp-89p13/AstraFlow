@@ -1,40 +1,11 @@
-# AstraFlow Installation Guide
+# Installation Guide (Moved)
 
-AstraFlow uses the standard Antigravity plugin layout (`plugin/astraflow/`), containing `plugin.json`, `rules/AGENTS.md`, and `skills/astraflow/`. It has **zero external Python dependencies** (Python 3.10+ stdlib only).
+The canonical AstraFlow installation guide now lives at the repository root:
 
-## Prerequisites
+- [INSTALLATION.md](../INSTALLATION.md)
 
-- Google Antigravity
-- Python 3.10+ (`python --version`)
-- Optional: Gravitas Core skill or Gravitas Native plugin (companion mode)
+Quick install with Antigravity CLI:
 
-## Option A — Install Globally as an Antigravity Plugin (Recommended)
-
-Copy `plugin/astraflow` into `~/.gemini/config/plugins/astraflow`.
-
-On Windows PowerShell 5.1:
-
-```powershell
-$dest = "$env:USERPROFILE\.gemini\config\plugins\astraflow"
-New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
-Copy-Item -Recurse -Force ".\plugin\astraflow" $dest
+```bash
+agy plugin install https://github.com/pavandp-89p13/AstraFlow
 ```
-
-Verify the installed copy:
-
-```powershell
-python "$env:USERPROFILE\.gemini\config\plugins\astraflow\skills\astraflow\scripts\doctor.py" --strict
-```
-
-## Option B — Install as a Workspace Skill Only
-
-Copy only the skill directory into a project's `.agents/skills/astraflow` (without the always-on kernel rule):
-
-```powershell
-New-Item -ItemType Directory -Force -Path ".\.agents\skills" | Out-Null
-Copy-Item -Recurse -Force ".\plugin\astraflow\skills\astraflow" ".\.agents\skills\astraflow"
-```
-
-## Option C — Uninstalling
-
-Remove the copied `astraflow` folder from `~/.gemini/config/plugins/astraflow` or `.agents/skills/astraflow`. AstraFlow never modifies Gravitas or other plugins.

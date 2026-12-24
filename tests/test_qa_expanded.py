@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS_DIR = REPO_ROOT / "plugin" / "astraflow" / "skills" / "astraflow" / "scripts"
+SCRIPTS_DIR = REPO_ROOT / "skills" / "astraflow" / "scripts"
 BENCH_DIR = REPO_ROOT / "benchmarks"
 for _p in (SCRIPTS_DIR, BENCH_DIR):
     if str(_p) not in sys.path:

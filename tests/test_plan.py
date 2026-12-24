@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "plugin" / "astraflow" / "skills" / "astraflow" / "scripts"
+SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "skills" / "astraflow" / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 

@@ -29,12 +29,18 @@ def _check_skill_bundle(skill_root: Path) -> dict[str, Any]:
 
     issues: list[str] = []
     plugin_valid = False
+    plugin_version: str | None = None
     if plugin_json.is_file():
         try:
             data = json.loads(plugin_json.read_text(encoding="utf-8"))
             plugin_valid = isinstance(data, dict) and isinstance(data.get("name"), str) and bool(data["name"])
             if not plugin_valid:
                 issues.append("plugin.json missing non-empty string 'name'")
+            elif "version" in data:
+                if isinstance(data["version"], str) and data["version"].strip():
+                    plugin_version = data["version"].strip()
+                else:
+                    issues.append("plugin.json 'version' must be a non-empty string when present")
         except (OSError, json.JSONDecodeError) as exc:
             issues.append(f"plugin.json invalid: {exc}")
     else:
@@ -69,6 +75,7 @@ def _check_skill_bundle(skill_root: Path) -> dict[str, Any]:
         "skill_root": str(skill_root),
         "plugin_root": str(plugin_root),
         "plugin_json_valid": plugin_valid,
+        "plugin_version": plugin_version,
         "skill_md_present": skill_present,
         "kernel_rule_bytes": rule_bytes,
         "kernel_rule_within_limit": rule_bytes is not None and rule_bytes <= ANTIGRAVITY_RULE_BYTE_LIMIT,

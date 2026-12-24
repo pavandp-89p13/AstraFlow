@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.0-rc3] - 2026-12-25 (One-Command GitHub Distribution Upgrade)
+
+### Changed
+- **Plugin root promoted to repository root:** moved `plugin/astraflow/{plugin.json, rules/, skills/}` to root (`plugin.json`, `rules/`, `skills/`) via `git mv` so `agy plugin install https://github.com/pavandp-89p13/AstraFlow` discovers the manifest, always-on `rules/AGENTS.md`, and `skills/astraflow/` directly with a single source of truth.
+- **Manifest upgraded to Antigravity v1 schema (`plugin.json`):** added `$schema`, `displayName`, `version` (`0.1.0-rc3`), `description`, structured `author`, `homepage`, `license`, `keywords`, and `suggestedPrompts` while keeping zero unknown top-level keys and no `hooks.json`.
+- **Cross-platform consistency:** added `.gitattributes` enforcing LF line endings across scripts, docs, and JSON manifests; set Git index executable mode (`100755`) on `skills/astraflow/scripts/*.py`.
+- **`skills/astraflow/scripts/doctor.py`:** added `astraflow_bundle.plugin_version` reporting and validation of non-empty string `version` when present in `plugin.json`.
+- **User-facing documentation:** updated `README.md` with a top-level Quick Install section and troubleshooting summary; promoted canonical `INSTALLATION.md` and `USAGE.md` to the repository root (keeping `docs/INSTALLATION.md` and `docs/USAGE.md` as concise pointers to avoid drift); updated `docs/COMPATIBILITY.md`, `docs/TROUBLESHOOTING.md`, `docs/MANUAL_TESTING.md`, `ARCHITECTURE.md`, `PROJECT_STATUS.md`, and `KNOWN_LIMITATIONS.md`.
+- **Tests & harness paths:** updated `SCRIPTS_DIR` across `benchmarks/harness.py` and 7 test modules to point at `skills/astraflow/scripts/`.
+
+### Added
+- Expanded `tests/test_packaging.py` covering root manifest discovery, official v1 schema validation, skill frontmatter & reference/script path resolution, LF & shebang portability, runtime bundle hygiene (no local paths/secrets/caches), missing-file & bad-manifest negative checks, doc/version consistency, and an isolated install/uninstall/reinstall lifecycle check.
+
 ## [0.1.0-rc2] - 2026-12-24 (Autonomous QA & Hardening on `qa/autonomous-hardening`)
 
 ### Security

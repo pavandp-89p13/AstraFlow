@@ -6,15 +6,19 @@
 2. **Companion, Not Fork:** Integrate alongside Gravitas without modifying, vendoring, or duplicating its hooks, evidence ledger, policy engine, or Stop gate.
 3. **Honest Enforcement Boundaries:** Clearly distinguish **Gravitas Native mode** (runtime hook enforcement delegated to Gravitas) from **Core-only mode** (advisory instructions + local helper scripts).
 4. **Zero External Dependencies:** All scripts and tests use Python 3.10+ standard library only for frictionless Windows/macOS/Linux portability.
-5. **Single Source of Truth:** Canonical deliverable lives in `plugin/astraflow/`.
+5. **Single Source of Truth & Direct GitHub Install:** The repository root itself is the canonical Antigravity plugin root (`plugin.json`, `rules/`, `skills/`) so `agy plugin install https://github.com/pavandp-89p13/AstraFlow` works without subdirectory selection or duplicated bundles.
 
 ## Component Layout
 
 ```text
-plugin/astraflow/
-├── plugin.json                     # Antigravity plugin manifest (no hooks.json)
+<repo-root>/
+├── plugin.json                     # Antigravity v1 plugin manifest (no hooks.json)
+├── README.md                       # Pre-install card docs + Quick Install
+├── INSTALLATION.md                 # Full install, update, uninstall & troubleshooting
+├── USAGE.md                        # Agent & helper-script usage guide
+├── CHANGELOG.md                    # Semantic version history
 ├── rules/
-│   └── AGENTS.md                   # Concise kernel rule (< 3 KB, well under 24 KB limit)
+│   └── AGENTS.md                   # Concise kernel rule (1,812 bytes LF, < 24 KB limit)
 └── skills/
     └── astraflow/
         ├── SKILL.md                # Progressive-disclosure main workflow
@@ -28,14 +32,16 @@ plugin/astraflow/
             ├── plan.py             # Adaptive plan generator (direct/compact/deep/replan)
             ├── contract_draft.py   # Gravitas-compatible contract.json drafter
             ├── budget.py           # Budget & failure-retry circuit-breaker tracker
-            └── doctor.py           # Diagnostics across Python, OS, Antigravity, Gravitas, state
+            └── doctor.py           # Diagnostics across Python, OS, version, Gravitas, state
 ```
+
+Development-only directories (`tests/`, `benchmarks/`, `docs/`) sit alongside the plugin directories and contain no `SKILL.md`, `rules/`, or `hooks.json`, so they remain inert at runtime.
 
 ## Architectural Decision Records (ADRs)
 
 ### ADR-001: No Competing `hooks.json` in AstraFlow
 - **Context:** Antigravity merges hooks sequentially from all plugins. User/workspace hooks run synchronously and fail open. Gravitas Native owns `PreToolUse`, `PostToolUse`, and `Stop` enforcement.
-- **Decision:** Ship **no** `hooks.json` in `plugin/astraflow/`. Delegate hook-level enforcement to Gravitas Native when detected; document Core-only mode explicitly as advisory.
+- **Decision:** Ship **no** `hooks.json` in the AstraFlow plugin root. Delegate hook-level enforcement to Gravitas Native when detected; document Core-only mode explicitly as advisory.
 - **Consequences:** Zero duplicate enforcement, zero Stop-gate loops, zero critical-path latency regression from AstraFlow.
 
 ### ADR-002: Companion Mode Detection (`gravitas_bridge.py`)
